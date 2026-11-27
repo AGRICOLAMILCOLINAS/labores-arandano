@@ -9,7 +9,7 @@ const CONFIG = {
   // Pegue aquí, entre las comillas, la dirección del Apps Script de la Google Sheet de ARÁNDANO:
   SYNC_URL: "https://script.google.com/macros/s/AKfycbykJ9eEQE-0yyQVRaJUOOLE8tJuL1ge4PKwz64Q3DQsJLg6IatXLU8rgqwdi0cKYbXfeA/exec",
   // Dirección del Apps Script de PROGRAMACIÓN (la misma para aguacate y arándano). Vacío = se guarda solo en el celular.
-  PROG_URL: "",
+  PROG_URL: "https://script.google.com/macros/s/AKfycbwyokxmVEdNOlhlk-JdqIxiFSXaA3ND16oXyc-4pm7y68a5AB2saj_jsIZMeaTpfK9u2Q/exec",
   JORNADA_H: 8.5,   // horas de un jornal, para estimar jornales
   UNIDADES: ["plantas","bolsas","panelas","kg","g","canastillas","camas","metros","m²","válvulas","puntos","litros","bombadas","tanques","bultos","trampas","viajes"],
 
