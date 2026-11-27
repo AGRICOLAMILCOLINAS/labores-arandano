@@ -8,6 +8,9 @@ const CONFIG = {
   TITULO: "🫐 Labores Arándano",
   // Pegue aquí, entre las comillas, la dirección del Apps Script de la Google Sheet de ARÁNDANO:
   SYNC_URL: "https://script.google.com/macros/s/AKfycbykJ9eEQE-0yyQVRaJUOOLE8tJuL1ge4PKwz64Q3DQsJLg6IatXLU8rgqwdi0cKYbXfeA/exec",
+  // Dirección del Apps Script de PROGRAMACIÓN (la misma para aguacate y arándano). Vacío = se guarda solo en el celular.
+  PROG_URL: "",
+  JORNADA_H: 8.5,   // horas de un jornal, para estimar jornales
   UNIDADES: ["plantas","bolsas","panelas","kg","g","canastillas","camas","metros","m²","válvulas","puntos","litros","bombadas","tanques","bultos","trampas","viajes"],
 
   LABORES: {
@@ -75,10 +78,10 @@ const CONFIG = {
      operarios:["Marta","John","Alejandro"]},
     {nombre:"San Luis Blue", cultivo:"Arándano", lider:"Juliana",
      lotes:["Válvula 1","Válvula 2","Válvula 3","Válvula 4","Válvula 5","Válvula 6","Válvula 7","Válvula 8","Válvula 9","Válvula 10"],
-     operarios:["Juan Esteban","Lina","Diana","Alejandra","Neobadis","Fabián"]},
+     operarios:["Lina","Diana","Alejandra","Neobadis","Fabián"]},
     {nombre:"Silver Own Berries", cultivo:"Arándano", lider:"Juliana",
      lotes:["Válvula 1","Válvula 2","Válvula 3","Válvula 4","Válvula 5","Válvula 6","Válvula 7","Válvula 8","Válvula 9","Válvula 10"],
-     operarios:["Juan Esteban","Lina","Diana","Alejandra","Neobadis","Fabián"]}
+     operarios:["Lina","Diana","Alejandra","Neobadis","Fabián"]}
   ]
 };
 /* ===================================================================== */
