@@ -67,6 +67,17 @@ const CONFIG = {
   },
 
   // San Luis Blue y Silver Own Berries (Mesopotamia) comparten operarios.
+  // Rendimientos en PLANTAS por hora y por día:
+  //  - plantas y bolsas cuentan 1 planta cada una.
+  //  - válvulas se pasan a plantas con las plantas por válvula (o por bloque en El Carmen).
+  JORNAL_H: 8.5,
+  PLANTAS_VALVULA: {
+    "El Carmen": {"": 714},                         // 2.857 plantas / 4 bloques
+    "Paltacs": {"Paltacs 1": 979, "Paltacs 2": 612},  // 2.936 / 3 válvulas y 4.284 / 7 válvulas
+    "San Luis Blue": {"": 1200},                    // 12.000 / 10 válvulas
+    "Silver Own Berries": {"": 1071}                // 10.707 / 10 válvulas
+  },
+
   FINCAS: [
     {nombre:"El Carmen", cultivo:"Arándano", lider:"Juliana",
      lotes:["Bloque 1A","Bloque 1B","Bloque 2","Bloque 3"],

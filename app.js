@@ -239,6 +239,18 @@ $("btnSync").addEventListener("click",async()=>{
 window.addEventListener("online",()=>{net();sync();}); window.addEventListener("offline",net); setInterval(sync,60000);
 function net(){ const on=navigator.onLine; $("netDot").className="dot"+(on?"":" off"); $("netTxt").textContent=on?"En línea":"Sin conexión — guardando en el celular"; }
 
+/* ---------- Conversión a plantas ---------- */
+const BASE="plantas";
+const lotesDe=r=>String(r.lote||"").split(",").map(s=>s.trim()).filter(Boolean);
+function plantasValvula(f,lote){ const t=(CONFIG.PLANTAS_VALVULA||{})[f.nombre]||{}; const k=Object.keys(t).filter(x=>x&&lote.startsWith(x)).sort((a,b)=>b.length-a.length)[0]; return t[k??""]??NaN; }
+function arboles(r){
+  const f=fincaObj(r.finca), q=Number(r.cantidad), u=r.unidad; if(!f||!(q>0)||!u) return NaN;
+  if(u==="plantas"||u==="bolsas") return q;
+  if(u==="válvulas"&&!/riego/i.test(r.labor||"")){ const ls=lotesDe(r), v=(ls.length?ls:[""]).map(l=>plantasValvula(f,l)).filter(x=>x>0); return v.length?q*v.reduce((s,x)=>s+x,0)/v.length:NaN; }
+  return NaN;
+}
+const JORNAL=CONFIG.JORNAL_H||8.5;
+
 /* ---------- Lista ---------- */
 let remotos=null, remotosHora="", claveSup="";
 function datos(){ const loc=load(); if(!remotos) return loc; const ids=new Set(remotos.map(r=>String(r.id))); return remotos.concat(loc.filter(r=>r.estado==="pendiente"&&!ids.has(String(r.id)))); }
@@ -264,8 +276,9 @@ function renderLista(){
   const recs=datos().filter(r=>(!fe||r.fecha===fe)&&(!fi||r.finca===fi)).sort((a,b)=>(a.trabajador+a.horaInicio).localeCompare(b.trabajador+b.horaInicio));
   $("listaRecs").innerHTML=recs.length?recs.map(r=>{
     const tit=r.labor?`${esc(r.labor)}`:`${esc(r.novedad)} — todo el día`;
-    const det=r.labor?`${r.horaInicio}–${r.horaFin} (${fmt(r.horas)} h) · ${r.unidad?fmt(r.cantidad,1)+" "+r.unidad:"solo tiempo"}${r.lote?" · "+esc(r.lote):""}`:"";
-    const tag=r.labor?(r.cumplimiento!==""?`<span class="tag ${semaforo(r.cumplimiento)}">${fmt(r.cumplimiento,0)} %</span>`:(r.unidad?`<span class="tag">${fmt(r.rendimiento)} ${r.unidad}/h</span>`:"")):`<span class="tag mid">${esc(r.novedad)}</span>`;
+    const ar=arboles(r), conv=isFinite(ar)&&r.unidad!==BASE;
+    const det=r.labor?`${r.horaInicio}–${r.horaFin} (${fmt(r.horas)} h) · ${r.unidad?fmt(r.cantidad,1)+" "+r.unidad+(conv?` ≈ ${fmt(ar,0)} plantas`:""):"solo tiempo"}${r.lote?" · "+esc(r.lote):""}`:"";
+    const tag=r.labor?(Number(r.horas)>0&&(isFinite(ar)||Number(r.cantidad)>0)?`<span class="tag ok">${fmt((isFinite(ar)?ar:Number(r.cantidad))/Number(r.horas),1)} ${isFinite(ar)?"pl":esc(r.unidad)}/h · ${fmt((isFinite(ar)?ar:Number(r.cantidad))/Number(r.horas)*JORNAL,0)}/día</span>`:r.cumplimiento!==""?`<span class="tag ${semaforo(r.cumplimiento)}">${fmt(r.cumplimiento,0)} %</span>`:(r.unidad?`<span class="tag">${fmt(r.rendimiento)} ${r.unidad}/h</span>`:"")):`<span class="tag mid">${esc(r.novedad)}</span>`;
     return `<div class="rec"><div><b>${esc(r.trabajador)}</b> — ${tit}<br><small>${r.fecha} · ${esc(r.finca)}${det?"<br>"+det:""}${r.labor&&r.novedad?"<br>Novedad: "+esc(r.novedad)+" (parte del día)":""}${r.obs?"<br>“"+esc(r.obs)+"”":""}</small></div>
       <div style="text-align:right">${tag}<br><small>${r.estado==="enviado"?"✓ enviado":"⏳ pendiente"}</small></div></div>`;
   }).join(""):`<p class="note">No hay registros para este filtro.</p>`;
@@ -282,15 +295,17 @@ function renderRend(){
   const all=datos().filter(r=>(!d||r.fecha>=d)&&(!h||r.fecha<=h)&&(!fi||r.finca===fi));
   const laN=la?(laborObj(la)||{}).n:""; const recs=all.filter(r=>r.labor&&(!la||r.labor===laN));
   const g={};
-  recs.forEach(r=>{const k=r.trabajador+"|"+r.labor+"|"+r.unidad;(g[k]=g[k]||{op:r.trabajador,finca:r.finca,cod:r.laborCod,labor:r.labor,u:r.unidad,meta:r.meta,q:0,h:0});g[k].q+=Number(r.cantidad)||0;g[k].h+=Number(r.horas)||0;});
-  const rows=Object.values(g).map(x=>({...x,rend:x.u?x.q/x.h:NaN,pct:x.meta&&x.u?(x.q/x.h)/x.meta*100:NaN})).sort((a,b)=>a.labor.localeCompare(b.labor)||(a.pct-b.pct)||(a.rend-b.rend));
+  recs.forEach(r=>{const ar=arboles(r),k=r.trabajador+"|"+r.finca+"|"+r.labor+"|"+(isFinite(ar)?BASE:r.unidad);(g[k]=g[k]||{op:r.trabajador,finca:r.finca,cod:r.laborCod,labor:r.labor,u:isFinite(ar)?BASE:r.unidad,uo:new Set(),q:0,qo:0,h:0});
+    const x=g[k]; x.h+=Number(r.horas)||0; if(r.unidad) x.uo.add(r.unidad); x.qo+=Number(r.cantidad)||0; x.q+=isFinite(ar)?ar:(Number(r.cantidad)||0);});
+  const rows=Object.values(g).map(x=>({...x,rend:x.u&&x.h?x.q/x.h:NaN})).sort((a,b)=>a.labor.localeCompare(b.labor)||a.finca.localeCompare(b.finca)||(a.rend-b.rend));
   const nov={}; all.filter(r=>r.novedad).forEach(r=>{(nov[r.trabajador]=nov[r.trabajador]||{})[r.novedad]=(nov[r.trabajador][r.novedad]||0)+(r.novedadDuracion==="Todo el día"?1:0.5);});
   const tipos=[...new Set(all.filter(r=>r.novedad).map(r=>r.novedad))];
-  $("rendTabla").innerHTML=(rows.length?`<p class="sub">Rendimiento por operario y labor</p><table>
-    <tr><th>Operario</th><th>Labor</th><th class="n">Cant.</th><th class="n">Horas</th><th class="n">Rend./h</th><th class="n">Meta</th><th class="n">%</th></tr>
-    ${rows.map(x=>`<tr><td>${esc(x.op)}<br><small style="color:var(--muted)">${esc(x.finca)}</small></td><td>${esc(x.labor)}<br><small style="color:var(--muted)">${x.u||"solo tiempo"}</small></td>
-      <td class="n">${x.u?fmt(x.q,0):"—"}</td><td class="n">${fmt(x.h)}</td><td class="n">${fmt(x.rend)}</td><td class="n">${x.meta?fmt(x.meta,0):"—"}</td>
-      <td class="n">${isFinite(x.pct)?`<span class="tag ${semaforo(x.pct)}">${fmt(x.pct,0)} %</span>`:"—"}</td></tr>`).join("")}</table>`
+  $("rendTabla").innerHTML=(rows.length?`<p class="sub">Rendimiento por operario y labor (en plantas cuando se puede convertir)</p><table>
+    <tr><th>Operario</th><th>Labor</th><th class="n">Cant.</th><th class="n">Horas</th><th class="n">Por hora</th><th class="n">Por día</th></tr>
+    ${rows.map(x=>{ const orig=[...x.uo].join("/"), conv=x.u===BASE&&orig&&orig!==BASE;
+      return `<tr><td>${esc(x.op)}<br><small style="color:var(--muted)">${esc(x.finca)}</small></td><td>${esc(x.labor)}<br><small style="color:var(--muted)">${x.u||"solo tiempo"}${conv?` (de ${fmt(x.qo,1)} ${esc(orig)})`:""}</small></td>
+      <td class="n">${x.u?fmt(x.q,0):"—"}</td><td class="n">${fmt(x.h)}</td><td class="n">${x.u?fmt(x.rend,1):"—"}</td><td class="n">${x.u?`<b>${fmt(x.rend*JORNAL,0)}</b>`:"—"}</td></tr>`; }).join("")}</table>
+    <p class="note">Por día = por hora × ${fmt(JORNAL,1)} h (jornada). Bolsas cuentan 1 planta cada una; válvulas se pasan a plantas con las plantas por válvula de cada finca (El Carmen por bloque). Kg, metros, camas y otras unidades quedan en su unidad, también por hora y por día.</p>`
     :`<p class="note">No hay labores registradas en este rango.</p>`)
    +(tipos.length?`<p class="sub" style="margin-top:18px">Novedades (días; parte del día = ½)</p><table><tr><th>Operario</th>${tipos.map(t=>`<th class="n">${esc(t)}</th>`).join("")}</tr>
      ${Object.entries(nov).map(([op,v])=>`<tr><td>${esc(op)}</td>${tipos.map(t=>`<td class="n">${v[t]?fmt(v[t],1):""}</td>`).join("")}</tr>`).join("")}</table>`:"");
