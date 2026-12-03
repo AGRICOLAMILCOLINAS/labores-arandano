@@ -11,7 +11,7 @@ const CONFIG = {
   // Dirección del Apps Script de PROGRAMACIÓN (la misma para aguacate y arándano). Vacío = se guarda solo en el celular.
   PROG_URL: "https://script.google.com/macros/s/AKfycbwyokxmVEdNOlhlk-JdqIxiFSXaA3ND16oXyc-4pm7y68a5AB2saj_jsIZMeaTpfK9u2Q/exec",
   JORNADA_H: 8.5,   // horas de un jornal, para estimar jornales
-  UNIDADES: ["plantas","bolsas","panelas","kg","g","canastillas","camas","metros","m²","válvulas","puntos","litros","bombadas","tanques","bultos","trampas","viajes"],
+  UNIDADES: ["plantas","bolsas","panelas","kg","g","canastillas","camas","metros","m²","válvulas","puntos","litros","bombadas","tanques","bultos","trampas","viajes","m³"],
 
   LABORES: {
     "Arándano": [
@@ -62,6 +62,9 @@ const CONFIG = {
       {c:"A33", n:"Mantenimiento de vías",                                  u:"metros",   meta:null},
       {c:"A34", n:"Mantenimiento de invernadero",                           u:"",         meta:null},
       {c:"A35", n:"Orden y aseo",                                           u:"",         meta:null},
+      {c:"A41", n:"Caminos en lotes (retroexcavadora)",                    u:"metros",  meta:null},
+      {c:"A42", n:"Mantenimiento de vías con retroexcavadora",            u:"metros",  meta:null},
+      {c:"A43", n:"Reservorios (retroexcavadora)",                        u:"m³",      meta:null},
       {c:"A99", n:"Otra (describir en observaciones)",                      u:"",         meta:null}
     ]
   },
@@ -79,23 +82,23 @@ const CONFIG = {
   },
 
   // Programación conjunta de Paltacs: labores y lotes del OTRO cultivo (para programar los dos en una sola semana).
-  OTRO_CULTIVO: {"cultivo":"Aguacate Hass","labores":[{"c":"H01","n":"Herbicida en plateo","u":"árboles"},{"c":"H02","n":"Herbicida por surco","u":"árboles"},{"c":"H03","n":"Herbicida en área completa","u":"m²"},{"c":"H04","n":"Deshierba manual de platos","u":"árboles"},{"c":"H05","n":"Guadaña por parejo","u":"árboles"},{"c":"H06","n":"Guadaña en bandas","u":"árboles"},{"c":"H07","n":"Guadaña de vías, bordes y zonas comunes","u":"metros"},{"c":"H08","n":"Fertilización granulada","u":"árboles"},{"c":"H09","n":"Enmiendas (cal)","u":"árboles"},{"c":"H10","n":"Materia orgánica","u":"árboles"},{"c":"H30","n":"Descompactación","u":"árboles"},{"c":"H11","n":"Mulch","u":"árboles"},{"c":"H12","n":"Despunte","u":"árboles"},{"c":"H13","n":"Poda (realce, abrir centro, altura, sanitaria)","u":"árboles"},{"c":"H14","n":"Poda sencilla (una rama)","u":"árboles"},{"c":"H15","n":"Sellado y cicatrización","u":"árboles"},{"c":"H29","n":"Recolección de madera de podas","u":"árboles"},{"c":"H27","n":"Drench","u":"árboles"},{"c":"H28","n":"Control de hormiga arriera","u":"hormigueros"},{"c":"H16","n":"Monitoreo de plagas y enfermedades","u":"árboles"},{"c":"H17","n":"Tanqueo de dron","u":"ha"},{"c":"H31","n":"Piloto de dron","u":"ha"},{"c":"H18","n":"Aspersión / fumigación con estacionaria","u":"árboles"},{"c":"H19","n":"Cosecha","u":"canastillas"},{"c":"H20","n":"Cargue y descargue de canastillas o fruta","u":"canastillas"},{"c":"H21","n":"Ahoyado","u":"hoyos"},{"c":"H22","n":"Mecanización por punto","u":"puntos"},{"c":"H23","n":"Siembra","u":"árboles"},{"c":"H24","n":"Mantenimiento de vías (cunetas, embalastrado, zanjas)","u":"metros"},{"c":"H25","n":"Mantenimiento de drenajes","u":"metros"},{"c":"H26","n":"Infraestructura","u":""},{"c":"H99","n":"Otra (describir en observaciones)","u":""}],"paltacs":{"lotes":["Lote 1","Lote 2","Lote 3","Lote 4"],"operarios":["John","Alejandro","Marta","Edwin","James"],"lider":"Felipe"}},
+  OTRO_CULTIVO: {"cultivo":"Aguacate Hass","labores":[{"c":"H01","n":"Herbicida en plateo","u":"árboles"},{"c":"H02","n":"Herbicida por surco","u":"árboles"},{"c":"H03","n":"Herbicida en área completa","u":"m²"},{"c":"H04","n":"Deshierba manual de platos","u":"árboles"},{"c":"H05","n":"Guadaña por parejo","u":"árboles"},{"c":"H06","n":"Guadaña en bandas","u":"árboles"},{"c":"H07","n":"Guadaña de vías, bordes y zonas comunes","u":"metros"},{"c":"H08","n":"Fertilización granulada","u":"árboles"},{"c":"H09","n":"Enmiendas (cal)","u":"árboles"},{"c":"H10","n":"Materia orgánica","u":"árboles"},{"c":"H30","n":"Descompactación","u":"árboles"},{"c":"H11","n":"Mulch","u":"árboles"},{"c":"H12","n":"Despunte","u":"árboles"},{"c":"H13","n":"Poda (realce, abrir centro, altura, sanitaria)","u":"árboles"},{"c":"H14","n":"Poda sencilla (una rama)","u":"árboles"},{"c":"H15","n":"Sellado y cicatrización","u":"árboles"},{"c":"H29","n":"Recolección de madera de podas","u":"árboles"},{"c":"H27","n":"Drench","u":"árboles"},{"c":"H28","n":"Control de hormiga arriera","u":"hormigueros"},{"c":"H16","n":"Monitoreo de plagas y enfermedades","u":"árboles"},{"c":"H17","n":"Tanqueo de dron","u":"ha"},{"c":"H31","n":"Piloto de dron","u":"ha"},{"c":"H18","n":"Aspersión / fumigación con estacionaria","u":"árboles"},{"c":"H19","n":"Cosecha","u":"canastillas"},{"c":"H20","n":"Cargue y descargue de canastillas o fruta","u":"canastillas"},{"c":"H21","n":"Ahoyado","u":"hoyos"},{"c":"H22","n":"Mecanización por punto","u":"puntos"},{"c":"H23","n":"Siembra","u":"árboles"},{"c":"H24","n":"Mantenimiento de vías (cunetas, embalastrado, zanjas)","u":"metros"},{"c":"H25","n":"Mantenimiento de drenajes","u":"metros"},{"c":"H26","n":"Infraestructura","u":""},{"c":"H32","n":"Caminos en lotes (retroexcavadora)","u":"metros"},{"c":"H33","n":"Mantenimiento de vías con retroexcavadora","u":"metros"},{"c":"H34","n":"Reservorios (retroexcavadora)","u":"m³"},{"c":"H99","n":"Otra (describir en observaciones)","u":""}],"paltacs":{"lotes":["Lote 1","Lote 2","Lote 3","Lote 4"],"operarios":["John","Alejandro","Marta","Edwin","James","Don José"],"lider":"Felipe"}},
 
   FINCAS: [
     {nombre:"El Carmen", cultivo:"Arándano", lider:"Juliana",
      lotes:["Bloque 1A","Bloque 1B","Bloque 2","Bloque 3"],
-     operarios:["Guillermo"]},
+     operarios:["Guillermo","Don José"]},
     {nombre:"Paltacs", cultivo:"Arándano", lider:"Juliana",
      lotes:["Paltacs 1 - Válvula 6","Paltacs 1 - Válvula 7","Paltacs 1 - Válvula 8",
             "Paltacs 2 - Válvula 1","Paltacs 2 - Válvula 2","Paltacs 2 - Válvula 3","Paltacs 2 - Válvula 4",
             "Paltacs 2 - Válvula 5","Paltacs 2 - Válvula 6","Paltacs 2 - Válvula 7"],
-     operarios:["Marta","John","Alejandro"]},
+     operarios:["Marta","John","Alejandro","Don José"]},
     {nombre:"San Luis Blue", cultivo:"Arándano", lider:"Juliana",
      lotes:["Válvula 1","Válvula 2","Válvula 3","Válvula 4","Válvula 5","Válvula 6","Válvula 7","Válvula 8","Válvula 9","Válvula 10"],
-     operarios:["Lina","Diana","Neobadis","Fabián","Santiago"]},
+     operarios:["Lina","Diana","Neobadis","Fabián","Santiago","Don José"]},
     {nombre:"Silver Own Berries", cultivo:"Arándano", lider:"Juliana",
      lotes:["Válvula 1","Válvula 2","Válvula 3","Válvula 4","Válvula 5","Válvula 6","Válvula 7","Válvula 8","Válvula 9","Válvula 10"],
-     operarios:["Lina","Diana","Neobadis","Fabián","Santiago"]}
+     operarios:["Lina","Diana","Neobadis","Fabián","Santiago","Don José"]}
   ]
 };
 /* ===================================================================== */
