@@ -76,7 +76,7 @@ const CONFIG = {
   JORNAL_H: 8.5,
   PLANTAS_VALVULA: {
     // Plantas reales por válvula o bloque (inventario dic-2026). "" = promedio, si no se indica válvula.
-    "El Carmen": {"Bloque 1A":821, "Bloque 1B":873, "Bloque 2":908, "Bloque 3":268, "":718},        // 2.870
+    "El Carmen": {"Bloque 1A":824, "Bloque 1B":916, "Bloque 2":963, "Bloque 3":147, "":713},        // 2.850 (inventario 4-5 dic)
     "Paltacs": {"Paltacs 1 - Válvula 6":1148, "Paltacs 1 - Válvula 7":948, "Paltacs 1 - Válvula 8":840,
                 "Paltacs 2 - Válvula 1":683, "Paltacs 2 - Válvula 2":527, "Paltacs 2 - Válvula 3":747, "Paltacs 2 - Válvula 4":498,
                 "Paltacs 2 - Válvula 5":555, "Paltacs 2 - Válvula 6":513, "Paltacs 2 - Válvula 7":345,
