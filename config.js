@@ -99,7 +99,7 @@ const CONFIG = {
      lotes:["Paltacs 1 - Válvula 6","Paltacs 1 - Válvula 7","Paltacs 1 - Válvula 8",
             "Paltacs 2 - Válvula 1","Paltacs 2 - Válvula 2","Paltacs 2 - Válvula 3","Paltacs 2 - Válvula 4",
             "Paltacs 2 - Válvula 5","Paltacs 2 - Válvula 6","Paltacs 2 - Válvula 7"],
-     operarios:["Marta","John","Don José"]},
+     operarios:["Marta","John","Diana Herrera","Don José"]},
     {nombre:"San Luis Blue", cultivo:"Arándano", lider:"Juliana",
      lotes:["Válvula 1","Válvula 2","Válvula 3","Válvula 4","Válvula 5","Válvula 6","Válvula 7","Válvula 8","Válvula 9","Válvula 10"],
      operarios:["Lina","Diana","Neobadis","Fabián","Santiago","Don José"]},
