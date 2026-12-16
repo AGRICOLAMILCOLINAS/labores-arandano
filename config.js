@@ -102,10 +102,10 @@ const CONFIG = {
      operarios:["Marta","John","Diana Herrera","Don José"]},
     {nombre:"San Luis Blue", cultivo:"Arándano", lider:"Juliana",
      lotes:["Válvula 1","Válvula 2","Válvula 3","Válvula 4","Válvula 5","Válvula 6","Válvula 7","Válvula 8","Válvula 9","Válvula 10"],
-     operarios:["Lina","Diana","Neobadis","Fabián","Santiago","Don José"]},
+     operarios:["Lina","Diana","Neobadis","Fabián","Santiago","Juan Camilo","Don José"]},
     {nombre:"Silver Own Berries", cultivo:"Arándano", lider:"Juliana",
      lotes:["Válvula 1","Válvula 2","Válvula 3","Válvula 4","Válvula 5","Válvula 6","Válvula 7","Válvula 8","Válvula 9","Válvula 10"],
-     operarios:["Lina","Diana","Neobadis","Fabián","Santiago","Don José"]}
+     operarios:["Lina","Diana","Neobadis","Fabián","Santiago","Juan Camilo","Don José"]}
   ]
 };
 /* ===================================================================== */
